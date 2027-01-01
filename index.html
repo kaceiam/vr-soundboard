@@ -5,149 +5,438 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VR Soundboard</title>
 <style>
-  :root { --bg:#14121f; --card:#221e36; --text:#f3f0ff; --muted:#a59fc4; --accent:#8b5cf6; --hot:#f43f5e; }
+  :root { --bg:#14121f; --card:#221e36; --card2:#2d2748; --text:#f3f0ff; --muted:#a59fc4; --accent:#8b5cf6; --hot:#f43f5e; --ok:#22c55e; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui, Segoe UI, sans-serif; padding:16px; }
-  h1 { margin:0 0 12px; font-size:28px; }
-  h2 { margin:28px 0 10px; font-size:22px; }
-  .bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--card); padding:12px; border-radius:14px; box-shadow:0 4px 16px #0008; }
-  select, button { font:inherit; border-radius:10px; border:none; padding:10px 12px; }
-  select { background:#0f0d18; color:var(--text); max-width:100%; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
-  .pad { background:var(--card); color:var(--text); font-size:16px; font-weight:700; padding:22px 8px; cursor:pointer; border:2px solid transparent; transition:transform .08s; min-height:90px; }
-  .pad:hover { border-color:var(--accent); }
-  .pad:active { transform:scale(.95); }
-  .pad.on { background:var(--accent); }
-  .stop { background:var(--hot); color:white; font-weight:700; cursor:pointer; }
-  .small { background:#3a3358; color:var(--text); cursor:pointer; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui, Segoe UI, sans-serif; padding:16px; font-size:18px; }
+  h1 { margin:0 0 12px; font-size:30px; }
+  h2 { margin:28px 0 10px; font-size:24px; }
+  p.note { color:var(--muted); margin:6px 0; font-size:16px; }
+  select, button, input { font:inherit; border-radius:12px; border:none; padding:12px 14px; }
+  input[type=text], select { background:#0f0d18; color:var(--text); }
+  button { cursor:pointer; background:#3a3358; color:var(--text); min-height:54px; }
+  button:active { transform:scale(.96); }
+  .bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--card); padding:12px; border-radius:16px; box-shadow:0 4px 16px #0008; }
+  .stop { background:var(--hot); color:#fff; font-weight:800; font-size:22px; padding:12px 26px; }
+  .on-btn { background:var(--ok); color:#06210f; font-weight:700; }
+  .box { background:var(--card); border-radius:16px; padding:14px; margin-top:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .tabs button.sel { background:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; margin-top:12px; }
+  .pad { position:relative; border-radius:18px; padding:14px; min-height:150px; display:flex; flex-direction:column; justify-content:space-between; border:3px solid transparent; }
+  .pad.on { border-color:#fff; box-shadow:0 0 18px #fff8; }
+  .pad .hit { background:transparent; font-size:22px; font-weight:800; min-height:76px; text-align:left; padding:4px; width:100%; color:#fff; text-shadow:0 1px 3px #0009; }
+  .pad .emo { font-size:32px; display:block; }
+  .pad .ctl { display:flex; gap:6px; align-items:center; }
+  .pad .ctl button { min-height:44px; padding:6px 10px; background:#0006; font-size:16px; }
+  .pad .ctl button.lit { background:#fff; color:#000; }
+  .pad input[type=range] { flex:1; min-width:0; }
+  .tag { font-size:13px; background:#0006; border-radius:8px; padding:2px 6px; }
+  .meme { background:var(--card2); border-radius:16px; font-weight:700; min-height:80px; }
+  .meme.on { background:var(--accent); }
   .songs { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
   .song { background:var(--card); border-radius:14px; padding:10px; }
   .song b { display:block; margin:0 0 8px 4px; }
   iframe { width:100%; height:152px; border:0; border-radius:12px; }
   iframe.big { height:452px; }
-  #vol { width:140px; }
+  dialog { background:var(--card); color:var(--text); border:none; border-radius:18px; padding:20px; width:min(520px, 94vw); }
+  dialog::backdrop { background:#000a; }
+  dialog label { display:block; margin:12px 0 4px; color:var(--muted); }
+  dialog input[type=text], dialog select { width:100%; }
+  .colors button { width:54px; height:54px; border-radius:50%; border:3px solid transparent; }
+  .colors button.sel { border-color:#fff; }
+  #roomInfo { font-size:20px; }
+  code { background:#0f0d18; padding:4px 8px; border-radius:8px; font-size:22px; letter-spacing:2px; }
+  .listen { display:none; }
+  body.listener .host-only { display:none; }
+  body.listener .listen { display:block; }
 </style>
 </head>
 <body>
 <h1>🎧 VR Soundboard</h1>
 
-<div class="bar">
-  <span>Sound goes to:</span>
-  <select id="out"><option value="">My speakers / headset</option></select>
-  <button class="small" id="findOut">Find outputs</button>
-  <span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.01" value="1">
-  <button class="stop" id="stopAll">■ Stop all</button>
+<!-- ===== Friend (listener) view ===== -->
+<div class="listen box">
+  <h2 style="margin-top:0">🎙️ Joining a voice room</h2>
+  <p id="lStatus">Press the button to join.</p>
+  <div class="row">
+    <button class="on-btn" id="lJoin">Join and talk</button>
+    <button id="lLeave">Leave</button>
+    <span>Volume</span><input type="range" id="lVol" min="0" max="1" step="0.01" value="1">
+  </div>
+  <p class="note">You'll hear your friend's voice and their sounds. Your mic is sent to them too.</p>
 </div>
 
-<h2>🔥 Most viral sounds right now</h2>
+<!-- ===== Host view ===== -->
+<div class="host-only">
+<div class="bar">
+  <button class="stop" id="stopAll">■ STOP</button>
+  <span>All</span><input type="range" id="master" min="0" max="1" step="0.01" value="0.8">
+  <button id="micBtn">🎤 Mic off</button>
+  <span id="liveTag" class="tag">Only you hear it</span>
+</div>
+
+<div class="box">
+  <h2 style="margin-top:0">🌐 Let friends hear it</h2>
+  <p class="note"><b>The truth:</b> on a Quest with no computer, games can't pick up sound from the browser. So this page has its <b>own voice room</b>. Friends open your link on a phone, computer or Quest and hear your voice and your sounds together. You can still talk in the game as normal.</p>
+  <div class="row">
+    <button class="on-btn" id="roomBtn">Start voice room</button>
+    <button id="copyBtn" style="display:none">Copy link</button>
+  </div>
+  <p id="roomInfo"></p>
+  <details>
+    <summary class="note">Other ways (in-game voice chat)</summary>
+    <p class="note"><b>With a computer:</b> play PC VR over Link or Air Link, install VB-Cable, pick <i>CABLE Input</i> below, and set the game's mic to <i>CABLE Output</i>.</p>
+    <p class="note"><b>With a little mixer (works on the Quest alone):</b> a small USB-C audio mixer blends a mic and a phone playing this page, then goes into the Quest's USB-C port. Turn on Settings → Audio → External microphone. Now the sounds go into <i>any</i> game's voice chat.</p>
+    <div class="row"><span>Sound goes to:</span><select id="out"><option value="">This device</option></select><button id="findOut">Find outputs</button></div>
+  </details>
+</div>
+
+<div class="box">
+  <div class="row">
+    <button class="on-btn" id="addBtn">＋ Add my sounds (MP3 / WAV)</button>
+    <input type="file" id="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,.mp3,.wav" multiple hidden>
+  </div>
+  <div class="row tabs" id="tabs" style="margin-top:10px"></div>
+  <div class="grid" id="mine"></div>
+  <p class="note" id="empty">No sounds yet. Press “Add my sounds” to pick files. They're saved on this headset.</p>
+</div>
+
+<h2>🔥 Viral meme sounds <span class="tag">only you hear these</span></h2>
+<p class="note">These come from another website, which doesn't let this page send them to the voice room. To share one with friends, download the file and add it with “Add my sounds”.</p>
 <div class="grid" id="sfx"></div>
 
-<h2>🎵 Songs</h2>
+<h2>🎵 Songs <span class="tag">only you hear these</span></h2>
+<p class="note">Spotify won't let its player be sent to the voice room. Add your own song files to share music.</p>
 <div class="songs" id="songs"></div>
-
-<h2>📈 Spotify Viral 50 (the most viral songs in the world this week)</h2>
+<h2>📈 Spotify Viral 50</h2>
 <div class="song"><iframe class="big" src="https://open.spotify.com/embed/playlist/37i9dQZEVXbLiRSasKsNU9" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe></div>
+</div>
 
+<dialog id="edit">
+  <h2 style="margin-top:0">Edit sound</h2>
+  <label>Name</label><input type="text" id="eName" maxlength="40">
+  <label>Emoji</label><input type="text" id="eEmoji" maxlength="4">
+  <label>Kind</label>
+  <select id="eCat"><option>Memes</option><option>Sound effects</option><option>Music</option></select>
+  <label>Colour</label><div class="row colors" id="eColors"></div>
+  <div class="row" style="margin-top:18px; justify-content:space-between">
+    <button id="eDel" style="background:var(--hot)">🗑 Delete</button>
+    <span class="row"><button id="eCancel">Cancel</button><button class="on-btn" id="eSave">Save</button></span>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-// Real sound clips, from the myinstants.com trending list (Nov 2026).
-const BASE = 'https://www.myinstants.com/media/sounds/';
-const SOUNDS = [
-  ['FAHHHHH', 'fahhhhhhhhhhhhhh.mp3'],
-  ['Vine Boom', 'vine-boom.mp3'],
-  ['FAAAH', 'faaah.mp3'],
-  ['Fart', 'dry-fart.mp3'],
-  ['Slip Fart', 'slip-fart-cuffem.mp3'],
-  ['Rizz', 'rizz-sound-effect.mp3'],
-  ['Yo Phone Is Ringing', 'yo-phone-is-ringing-your-phone-was-ringing.mp3'],
-  ['Anime Wow', 'anime-wow-sound-effect.mp3'],
-  ['Among Us Reveal', 'among-us-role-reveal-sound.mp3'],
-  ['Dexter Meme', 'dexter-meme.mp3'],
-  ['Bark & Fart', 'bark-fart_XRsy1HE.mp3'],
-  ['CapCut Explosion', 'capcut-explosion-sound.mp3'],
-  ['Fahhh', 'fahhh_KcgAXfs.mp3'],
-  ['Fart Button', 'perfect-fart.mp3'],
-  ['Apple Pay', 'applepay.mp3'],
-  ['Shocked', 'shocked-sound-effect.mp3'],
-  ['SpongeBob Fail', 'spongebob-fail.mp3'],
-  ['BRUH', 'movie_1.mp3'],
-  ['Undertaker Bell', 'undertakers-bell_2UwFCIe.mp3'],
-  ['Chicken Screaming', 'chicken-on-tree-screaming.mp3'],
-  ['Bone Crack', 'bone-crack.mp3'],
-  ['Spiderman Meme Song', 'spiderman-meme-song.mp3'],
-  ['Meow~', 'm-e-o-w.mp3'],
-  ['MJ Hee Hee', 'michael-jackson-hee-hee.mp3'],
-  ['Wrong Buzzer', 'wrong-answer-sound-effect.mp3'],
-  ['Anime Ahh', 'anime-ahh.mp3'],
-  ['Romanceeee', 'romanceeeeeeeeeeeeee.mp3'],
-  ['Cat Laugh', 'cat-laugh-meme-1.mp3'],
-  ['Gunshot Meme', 'gunshot-meme.mp3'],
-  ['Shut Up Mom', 'shut-up-mom.mp3'],
-  ['Ding', 'ding-sound-effect_2.mp3'],
-  ['Punch', 'punch-gaming-sound-effect-hd_RzlG1GE.mp3'],
-  ['Long Brain Fart', 'long-brain-fart.mp3'],
-  ['Metal Pipe', 'metal-pipe-clang.mp3'],
-  ['Fortnite Death', 'tmp_7901-951678082.mp3'],
-  ['HUH? Cat', 'huh-cat-meme.mp3'],
-];
+const $ = id => document.getElementById(id);
+const COLORS = ['#8b5cf6','#ec4899','#f43f5e','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6'];
+const CATS = ['All','Memes','Sound effects','Music'];
+const params = new URLSearchParams(location.search);
+const joinCode = params.get('join');
 
-// Full songs, played by Spotify's own player.
-const SONGS = [
-  ['Cosmic Relief – Rolling Eyes', 'track/3sYdy1RNZWiniyFBoEgznK'],
-  ['SugarCrash! – ElyOtto', 'track/2ePtv8MlBO9nuuXABqAfEX'],
-  ['Cats – The Living Tombstone', 'album/4rFIBNrUsjzH7ZefMRj6ml'],
-  ['Peli De Terror – Køddy G, THE FAVORITES', 'track/23XDZWXMOiRrm0qoKXCPbf'],
-  ['Thriller – Michael Jackson', 'track/3S2R0EVwBSAVMd5UMgKTL0'],
-  ['Ramalama (Bang Bang) – Róisín Murphy', 'track/1i4JlWqVDl8nG8lL6ybjuN'],
-  ['oh yeah? – Steve Lacy', 'track/22NHkFYbgxB2Zirj29Gbp8'],
-];
+/* ---------- Saving (IndexedDB holds the audio files; settings too) ---------- */
+let db;
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('vr-soundboard', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('sounds', { keyPath: 'id' });
+    r.onsuccess = () => res(db = r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+const store = mode => db.transaction('sounds', mode).objectStore('sounds');
+const dbAll = () => new Promise(res => { const r = store('readonly').getAll(); r.onsuccess = () => res(r.result); });
+const dbPut = s => new Promise(res => { const r = store('readwrite').put(s); r.onsuccess = res; });
+const dbDel = id => new Promise(res => { const r = store('readwrite').delete(id); r.onsuccess = res; });
+function saveSettings() { try { localStorage.setItem('vr-settings', JSON.stringify(settings)); } catch {} }
+let settings = { master: 0.8, tab: 'All', out: '' };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('vr-settings') || '{}')); } catch {}
 
-let outId = '', volume = 1, playing = [];
-try { outId = localStorage.getItem('vr-out') || ''; } catch {}
+/* ---------- Audio mixer ----------
+   sounds ─┐
+           ├─> mix ─> speakers (you hear it)
+   mic ────┘     └──> voice room stream (friends hear it)
+   Your mic is NOT sent to your own speakers, so no echo. */
+let ctx, master, soundBus, roomBus, micGain, micStream;
+function audio() {
+  if (ctx) { ctx.resume(); return ctx; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = settings.master;
+  soundBus = ctx.createGain(); soundBus.connect(master);
+  master.connect(ctx.destination);
+  roomBus = ctx.createGain();         // everything friends hear from you
+  soundBus.connect(roomBus);
+  micGain = ctx.createGain(); micGain.connect(roomBus);
+  if (settings.out && ctx.setSinkId) ctx.setSinkId(settings.out).catch(() => {});
+  return ctx;
+}
 
-const grid = document.getElementById('sfx');
-SOUNDS.forEach(([name, file]) => {
-  const b = document.createElement('button');
-  b.className = 'pad'; b.textContent = name;
-  b.onclick = async () => {
-    const a = new Audio(BASE + file);
-    a.volume = volume;
-    b.classList.add('on');
-    a.onended = a.onerror = () => { b.classList.remove('on'); playing = playing.filter(x => x !== a); };
-    playing.push(a);
-    // Switch to the chosen output BEFORE playing, so none of the sound leaks out of the wrong speakers.
-    if (outId && a.setSinkId) { try { await a.setSinkId(outId); } catch {} }
-    if (!playing.includes(a)) return;   // "Stop all" was pressed meanwhile
-    a.play().catch(() => b.classList.remove('on'));
-  };
-  grid.appendChild(b);
-});
+/* ---------- My sounds ---------- */
+let sounds = [];          // {id, name, emoji, color, cat, vol, loop, blob, order}
+const buffers = {};       // id -> decoded AudioBuffer
+const playing = {};       // id -> {src, gain}
 
-const songsBox = document.getElementById('songs');
-SONGS.forEach(([name, id]) => {
-  const d = document.createElement('div'); d.className = 'song';
-  d.innerHTML = `<b>${name}</b><iframe src="https://open.spotify.com/embed/${id}" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe>`;
-  songsBox.appendChild(d);
-});
+async function decode(s) {
+  if (buffers[s.id]) return buffers[s.id];
+  const data = await s.blob.arrayBuffer();
+  return buffers[s.id] = await audio().decodeAudioData(data);
+}
 
-document.getElementById('vol').oninput = e => { volume = +e.target.value; playing.forEach(a => a.volume = volume); };
-document.getElementById('stopAll').onclick = () => {
-  playing.forEach(a => a.pause()); playing = [];
-  document.querySelectorAll('.pad.on').forEach(b => b.classList.remove('on'));
-  document.querySelectorAll('iframe').forEach(f => f.src = f.src); // stops Spotify players
+async function play(s) {
+  audio();
+  if (playing[s.id]) { stop(s.id); return; }     // press again = stop
+  let buf;
+  try { buf = await decode(s); } catch { alert('That file could not be played. Try another MP3 or WAV.'); return; }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = !!s.loop;
+  const g = ctx.createGain(); g.gain.value = s.vol;
+  src.connect(g); g.connect(soundBus);
+  src.onended = () => { if (playing[s.id]?.src === src) { delete playing[s.id]; mark(s.id, false); } };
+  playing[s.id] = { src, gain: g };
+  src.start(); mark(s.id, true);
+}
+function stop(id) {
+  const p = playing[id]; if (!p) return;
+  delete playing[id]; try { p.src.stop(); } catch {} mark(id, false);
+}
+function mark(id, on) { document.querySelector(`.pad[data-id="${id}"]`)?.classList.toggle('on', on); }
+
+function renderTabs() {
+  $('tabs').innerHTML = '';
+  CATS.forEach(c => {
+    const b = document.createElement('button'); b.textContent = c;
+    if (settings.tab === c) b.className = 'sel';
+    b.onclick = () => { settings.tab = c; saveSettings(); renderTabs(); renderMine(); };
+    $('tabs').appendChild(b);
+  });
+}
+
+function renderMine() {
+  const grid = $('mine'); grid.innerHTML = '';
+  const list = sounds.filter(s => settings.tab === 'All' || s.cat === settings.tab);
+  $('empty').style.display = sounds.length ? 'none' : '';
+  list.forEach(s => {
+    const d = document.createElement('div');
+    d.className = 'pad' + (playing[s.id] ? ' on' : ''); d.dataset.id = s.id; d.style.background = s.color;
+    d.innerHTML = `<button class="hit"><span class="emo"></span><span class="nm"></span></button>
+      <div class="ctl"><input type="range" min="0" max="1.5" step="0.01" title="Volume">
+      <button class="lp" title="Loop">🔁</button><button class="ed" title="Edit">✏️</button></div>`;
+    d.querySelector('.emo').textContent = s.emoji || '🔊';
+    d.querySelector('.nm').textContent = s.name;
+    d.querySelector('.hit').onclick = () => play(s);
+    const vol = d.querySelector('input'); vol.value = s.vol;
+    vol.oninput = () => { s.vol = +vol.value; if (playing[s.id]) playing[s.id].gain.gain.value = s.vol; };
+    vol.onchange = () => dbPut(s);
+    const lp = d.querySelector('.lp'); lp.classList.toggle('lit', !!s.loop);
+    lp.onclick = () => { s.loop = !s.loop; lp.classList.toggle('lit', s.loop); if (playing[s.id]) playing[s.id].src.loop = s.loop; dbPut(s); };
+    d.querySelector('.ed').onclick = () => openEdit(s);
+    grid.appendChild(d);
+  });
+}
+
+$('addBtn').onclick = () => { audio(); $('file').click(); };
+$('file').onchange = async e => {
+  for (const f of e.target.files) {
+    const isMusic = f.size > 1.5e6;
+    const s = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+      name: f.name.replace(/\.(mp3|wav)$/i, '').slice(0, 40), emoji: isMusic ? '🎵' : '😂',
+      color: COLORS[sounds.length % COLORS.length], cat: isMusic ? 'Music' : 'Memes',
+      vol: 1, loop: false, blob: f, order: Date.now() };
+    sounds.push(s); await dbPut(s);
+  }
+  e.target.value = ''; renderMine();
 };
 
+/* ---------- Edit / rename / delete ---------- */
+let editing = null, pickColor = '';
+function openEdit(s) {
+  editing = s; pickColor = s.color;
+  $('eName').value = s.name; $('eEmoji').value = s.emoji || ''; $('eCat').value = s.cat;
+  $('eColors').innerHTML = '';
+  COLORS.forEach(c => {
+    const b = document.createElement('button'); b.style.background = c; if (c === pickColor) b.className = 'sel';
+    b.onclick = () => { pickColor = c; [...$('eColors').children].forEach(x => x.classList.toggle('sel', x === b)); };
+    $('eColors').appendChild(b);
+  });
+  $('edit').showModal();
+}
+$('eCancel').onclick = () => $('edit').close();
+$('eSave').onclick = async () => {
+  Object.assign(editing, { name: $('eName').value.trim() || editing.name, emoji: $('eEmoji').value.trim(), cat: $('eCat').value, color: pickColor });
+  await dbPut(editing); $('edit').close(); renderMine();
+};
+$('eDel').onclick = async () => {
+  if (!confirm(`Delete “${editing.name}”?`)) return;
+  stop(editing.id); delete buffers[editing.id];
+  sounds = sounds.filter(s => s !== editing); await dbDel(editing.id);
+  $('edit').close(); renderMine();
+};
+
+/* ---------- Master, stop, mic ---------- */
+$('master').value = settings.master;
+$('master').oninput = e => { settings.master = +e.target.value; if (master) master.gain.value = settings.master; };
+$('master').onchange = saveSettings;
+
+const memeAudio = [];
+$('stopAll').onclick = () => {
+  Object.keys(playing).forEach(stop);
+  memeAudio.splice(0).forEach(a => a.pause());
+  document.querySelectorAll('.meme.on').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.songs iframe, iframe.big').forEach(f => f.src = f.src);
+};
+
+let micSrc;
+async function micOn() {
+  audio();
+  micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  micSrc = ctx.createMediaStreamSource(micStream); micSrc.connect(micGain);
+  $('micBtn').textContent = '🎤 Mic on'; $('micBtn').className = 'on-btn';
+}
+function micOff() {
+  micStream?.getTracks().forEach(t => t.stop()); micStream = null; micSrc?.disconnect();
+  $('micBtn').textContent = '🎤 Mic off'; $('micBtn').className = '';
+}
+$('micBtn').onclick = async () => {
+  if (micStream) return micOff();
+  try { await micOn(); } catch { alert('The mic was blocked. Allow the microphone for this page in the browser settings.'); }
+};
+
+/* ---------- Voice room (WebRTC through PeerJS) ----------
+   You host. Each friend gets their own mix: your mic + your sounds + the other friends
+   (never their own voice, so nobody hears an echo of themselves). */
+let peer; const friends = {};   // peerId -> {call, src, out, conns: []}
+function newCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return Array.from({ length: 5 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
+const roomId = c => 'vrsb-room-' + c;
+
+function friendMix(id) {
+  const out = ctx.createMediaStreamDestination();
+  roomBus.connect(out);
+  Object.entries(friends).forEach(([oid, f]) => { if (oid !== id && f.src) f.src.connect(out); });
+  return out;
+}
+function listFriends() {
+  const n = Object.keys(friends).length;
+  $('liveTag').textContent = n ? `🔴 Live: ${n} friend${n > 1 ? 's' : ''} hear you` : (peer ? 'Room open, waiting for friends' : 'Only you hear it');
+}
+
+$('roomBtn').onclick = async () => {
+  if (peer) { peer.destroy(); peer = null; Object.keys(friends).forEach(k => delete friends[k]); $('roomBtn').textContent = 'Start voice room'; $('roomInfo').textContent = ''; $('copyBtn').style.display = 'none'; listFriends(); return; }
+  if (!window.Peer) { $('roomInfo').textContent = 'Could not load the voice room tool. Check the internet and reload.'; return; }
+  audio();
+  if (!micStream) { try { await micOn(); } catch {} }
+  const code = newCode();
+  peer = new Peer(roomId(code));
+  $('roomInfo').textContent = 'Opening room…';
+  peer.on('open', () => {
+    const link = location.origin + location.pathname + '?join=' + code;
+    $('roomInfo').innerHTML = `Room code <code>${code}</code><br><span class="note">Friends open: ${link}</span>`;
+    $('copyBtn').style.display = ''; $('copyBtn').onclick = () => navigator.clipboard?.writeText(link).then(() => $('copyBtn').textContent = 'Copied!');
+    $('roomBtn').textContent = 'End voice room'; listFriends();
+  });
+  peer.on('call', call => {
+    const f = friends[call.peer] = { call };
+    const out = friendMix(call.peer); f.out = out;
+    call.answer(out.stream);
+    call.on('stream', s => {
+      // hear the friend yourself, and pass their voice on to the other friends
+      f.el = new Audio(); f.el.srcObject = s; f.el.muted = true; f.el.play().catch(() => {});  // keeps Chrome's stream alive
+      f.src = ctx.createMediaStreamSource(s); f.src.connect(master);
+      Object.entries(friends).forEach(([oid, o]) => { if (oid !== call.peer && o.out) f.src.connect(o.out); });
+    });
+    const bye = () => { f.src?.disconnect(); roomBus.disconnect(f.out); delete friends[call.peer]; listFriends(); };
+    call.on('close', bye); call.on('error', bye);
+    listFriends();
+  });
+  peer.on('error', e => { $('roomInfo').textContent = 'Voice room problem: ' + (e.type || e) + '. Try again.'; });
+};
+
+/* ---------- Friend side ---------- */
+async function joinRoom() {
+  if (!window.Peer) { $('lStatus').textContent = 'Could not load the voice room tool. Reload the page.'; return; }
+  $('lStatus').textContent = 'Connecting…';
+  let mine;
+  try { mine = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { mine = audio().createMediaStreamDestination().stream; $('lStatus').textContent = 'No mic allowed, you can listen only. Connecting…'; }
+  const me = new Peer();
+  me.on('open', () => {
+    const call = me.call(roomId(joinCode.toUpperCase()), mine);
+    if (!call) { $('lStatus').textContent = 'Could not reach that room.'; return; }
+    call.on('stream', s => {
+      const a = $('lAudio') || Object.assign(document.body.appendChild(new Audio()), { id: 'lAudio' });
+      a.srcObject = s; a.volume = +$('lVol').value; a.play();
+      $('lStatus').textContent = `✅ Connected to room ${joinCode.toUpperCase()}. You can hear them.`;
+    });
+    call.on('close', () => $('lStatus').textContent = 'The room ended.');
+    window._leave = () => { call.close(); me.destroy(); mine.getTracks().forEach(t => t.stop()); $('lStatus').textContent = 'You left.'; };
+  });
+  me.on('error', e => $('lStatus').textContent = e.type === 'peer-unavailable' ? 'That room isn\'t open. Check the code.' : 'Problem: ' + e.type);
+}
+if (joinCode) {
+  document.body.classList.add('listener');
+  $('lJoin').onclick = joinRoom;
+  $('lLeave').onclick = () => window._leave?.();
+  $('lVol').oninput = e => { if ($('lAudio')) $('lAudio').volume = +e.target.value; };
+}
+
+/* ---------- Meme clips and Spotify songs (play only on this device) ---------- */
+const BASE = 'https://www.myinstants.com/media/sounds/';
+const SOUNDS = [
+  ['FAHHHHH', 'fahhhhhhhhhhhhhh.mp3'], ['Vine Boom', 'vine-boom.mp3'], ['FAAAH', 'faaah.mp3'], ['Fart', 'dry-fart.mp3'],
+  ['Slip Fart', 'slip-fart-cuffem.mp3'], ['Rizz', 'rizz-sound-effect.mp3'], ['Yo Phone Is Ringing', 'yo-phone-is-ringing-your-phone-was-ringing.mp3'],
+  ['Anime Wow', 'anime-wow-sound-effect.mp3'], ['Among Us Reveal', 'among-us-role-reveal-sound.mp3'], ['Dexter Meme', 'dexter-meme.mp3'],
+  ['Bark & Fart', 'bark-fart_XRsy1HE.mp3'], ['CapCut Explosion', 'capcut-explosion-sound.mp3'], ['Fahhh', 'fahhh_KcgAXfs.mp3'],
+  ['Fart Button', 'perfect-fart.mp3'], ['Apple Pay', 'applepay.mp3'], ['Shocked', 'shocked-sound-effect.mp3'], ['SpongeBob Fail', 'spongebob-fail.mp3'],
+  ['BRUH', 'movie_1.mp3'], ['Undertaker Bell', 'undertakers-bell_2UwFCIe.mp3'], ['Chicken Screaming', 'chicken-on-tree-screaming.mp3'],
+  ['Bone Crack', 'bone-crack.mp3'], ['Spiderman Meme Song', 'spiderman-meme-song.mp3'], ['Meow~', 'm-e-o-w.mp3'], ['MJ Hee Hee', 'michael-jackson-hee-hee.mp3'],
+  ['Wrong Buzzer', 'wrong-answer-sound-effect.mp3'], ['Anime Ahh', 'anime-ahh.mp3'], ['Romanceeee', 'romanceeeeeeeeeeeeee.mp3'], ['Cat Laugh', 'cat-laugh-meme-1.mp3'],
+  ['Gunshot Meme', 'gunshot-meme.mp3'], ['Shut Up Mom', 'shut-up-mom.mp3'], ['Ding', 'ding-sound-effect_2.mp3'], ['Punch', 'punch-gaming-sound-effect-hd_RzlG1GE.mp3'],
+  ['Long Brain Fart', 'long-brain-fart.mp3'], ['Metal Pipe', 'metal-pipe-clang.mp3'], ['Fortnite Death', 'tmp_7901-951678082.mp3'], ['HUH? Cat', 'huh-cat-meme.mp3'],
+];
+const SONGS = [
+  ['Cosmic Relief – Rolling Eyes', 'track/3sYdy1RNZWiniyFBoEgznK'], ['SugarCrash! – ElyOtto', 'track/2ePtv8MlBO9nuuXABqAfEX'],
+  ['Cats – The Living Tombstone', 'album/4rFIBNrUsjzH7ZefMRj6ml'], ['Peli De Terror – Køddy G, THE FAVORITES', 'track/23XDZWXMOiRrm0qoKXCPbf'],
+  ['Thriller – Michael Jackson', 'track/3S2R0EVwBSAVMd5UMgKTL0'], ['Ramalama (Bang Bang) – Róisín Murphy', 'track/1i4JlWqVDl8nG8lL6ybjuN'],
+  ['oh yeah? – Steve Lacy', 'track/22NHkFYbgxB2Zirj29Gbp8'],
+];
+if (!joinCode) {
+  SOUNDS.forEach(([name, file]) => {
+    const b = document.createElement('button'); b.className = 'meme'; b.textContent = name;
+    b.onclick = async () => {
+      const a = new Audio(BASE + file); a.volume = settings.master;
+      b.classList.add('on'); memeAudio.push(a);
+      a.onended = a.onerror = () => b.classList.remove('on');
+      if (settings.out && a.setSinkId) { try { await a.setSinkId(settings.out); } catch {} }
+      if (!memeAudio.includes(a)) return;
+      a.play().catch(() => b.classList.remove('on'));
+    };
+    $('sfx').appendChild(b);
+  });
+  SONGS.forEach(([name, id]) => {
+    const d = document.createElement('div'); d.className = 'song';
+    d.innerHTML = `<b>${name}</b><iframe src="https://open.spotify.com/embed/${id}" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe>`;
+    $('songs').appendChild(d);
+  });
+}
+
+/* ---------- Output picker (PC + VB-Cable route) ---------- */
 async function listOutputs(ask) {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
   if (ask) { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); } catch {} }
-  const sel = document.getElementById('out');
-  sel.innerHTML = '<option value="">My speakers / headset</option>';
+  const sel = $('out');
+  sel.innerHTML = '<option value="">This device</option>';
   (await navigator.mediaDevices.enumerateDevices())
     .filter(d => d.kind === 'audiooutput' && d.deviceId !== 'default' && d.deviceId !== 'communications')
     .forEach(d => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Output'; sel.appendChild(o); });
-  sel.value = [...sel.options].some(o => o.value === outId) ? outId : '';
+  sel.value = [...sel.options].some(o => o.value === settings.out) ? settings.out : '';
 }
-document.getElementById('findOut').onclick = () => listOutputs(true);
-document.getElementById('out').onchange = e => { outId = e.target.value; try { localStorage.setItem('vr-out', outId); } catch {} };
-listOutputs(false);
+$('findOut').onclick = () => listOutputs(true);
+$('out').onchange = e => { settings.out = e.target.value; saveSettings(); if (ctx?.setSinkId) ctx.setSinkId(settings.out).catch(() => {}); };
+
+/* ---------- Start ---------- */
+if (!joinCode) {
+  renderTabs(); listOutputs(false);
+  openDB().then(dbAll).then(list => { sounds = list.sort((a, b) => a.order - b.order); renderMine(); })
+    .catch(() => { $('empty').textContent = 'This browser can\'t save sounds (private mode?). Sounds will vanish when you close the page.'; });
+  navigator.storage?.persist?.();
+}
 </script>
 </body>
 </html>

@@ -1,23 +1,28 @@
 # VR Soundboard
 
-A soundboard you open in your browser. It has the most viral meme sounds and full songs from Spotify.
+A soundboard for the Meta Quest 3 browser. Open it at **https://kaceiam.github.io/vr-soundboard/**
 
-## How to open it
+## What it does
 
-Double-click `index.html`. It opens in your browser. Chrome or Edge work best.
-You need the internet on, because the sounds and songs load from the web.
+- **Add your own sounds:** press "Add my sounds" and pick MP3 or WAV files. They're saved on the headset, so they're still there next time.
+- **Change each button:** press ✏️ to rename it, give it an emoji and a colour, set it to Memes, Sound effects or Music, or delete it.
+- Each button has its own **volume slider** and a **🔁 loop** button. Press a playing button again to stop it.
+- The big red **■ STOP** button stops every sound at once.
+- **🎤 Mic** mixes your voice with the sounds for the voice room.
 
-Stay logged into Spotify in that browser so the whole song plays, not just 30 seconds.
+## How friends hear it (the honest version)
 
-## Making everyone in VR hear it
+On a Quest with no computer, **no website or app can put sound into a game's voice chat.** The Quest runs on Android, which lets only one app use the mic at a time and won't let one app feed sound into another app's mic. Playing a sound out loud doesn't fix it, because the headset's echo cancelling removes its own speaker sound.
 
-The game only sends out what goes into your microphone. So we make a pretend microphone.
+So there are three ways:
 
-1. Get **VB-Cable** (it's free) from vb-audio.com. Install it, then restart your computer.
-2. On the soundboard, click **Find outputs** and pick **CABLE Input**.
-3. In your VR game, set your **microphone** to **CABLE Output**.
-4. For Spotify songs: open Windows **Settings → Sound → Volume mixer** and set your browser's output to **CABLE Input**.
+1. **Voice room (no extra stuff needed).** Press "Start voice room". Friends open the link on a phone, computer or Quest and hear your voice and your sounds together. They can talk back.
+   Catch: it runs next to the game, not inside the game's voice chat. Some games stop sharing your mic while the browser is using it, so test it with your game.
+2. **A small USB-C mixer (works on the Quest alone).** The mixer blends a mic and a phone playing this page, then plugs into the Quest's USB-C port. Turn on *Settings → Audio → External microphone*. Then the sounds go into **any** game's voice chat. This needs extra gear you'd buy.
+3. **With a computer (PC VR over Link or Air Link).** Install VB-Cable, open "Other ways" on the page, pick **CABLE Input**, and set the game's mic to **CABLE Output**.
 
-The pretend mic won't carry your real voice. If you want friends to hear your voice too, ask for help with that part.
+The built-in meme sounds and Spotify songs only play for you, because those websites block sharing. To share one, download the file and add it with "Add my sounds".
 
-Heads up: some games and servers don't allow music over voice chat. Check the rules first.
+You can't open the browser on top of a game that fills your view. Switch to the browser, press a button, and switch back. The sound keeps playing.
+
+Heads up: some games and servers don't allow music or soundboards in voice chat. Check the rules first.
