@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VR Soundboard</title>
+<title>VR Fight Soundboard</title>
 <style>
-  :root { --bg:#14121f; --card:#221e36; --card2:#2d2748; --text:#f3f0ff; --muted:#a59fc4; --accent:#8b5cf6; --hot:#f43f5e; --ok:#22c55e; }
+  :root { --bg:#120d0d; --card:#231717; --card2:#2f1e1e; --text:#fff3ee; --muted:#c9a9a0; --accent:#ef4444; --hot:#dc2626; --ok:#f59e0b; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui, Segoe UI, sans-serif; padding:16px; font-size:18px; }
   h1 { margin:0 0 12px; font-size:30px; }
   h2 { margin:28px 0 10px; font-size:24px; }
   p.note { color:var(--muted); margin:6px 0; font-size:16px; }
   select, button, input { font:inherit; border-radius:12px; border:none; padding:12px 14px; }
-  input[type=text], select { background:#0f0d18; color:var(--text); }
-  button { cursor:pointer; background:#3a3358; color:var(--text); min-height:54px; }
+  input[type=text], select { background:#0c0808; color:var(--text); }
+  button { cursor:pointer; background:#4a2a2a; color:var(--text); min-height:54px; }
   button:active { transform:scale(.96); }
   .bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--card); padding:12px; border-radius:16px; box-shadow:0 4px 16px #0008; }
   .stop { background:var(--hot); color:#fff; font-weight:800; font-size:22px; padding:12px 26px; }
-  .on-btn { background:var(--ok); color:#06210f; font-weight:700; }
+  .on-btn { background:var(--ok); color:#1f1300; font-weight:700; }
   .box { background:var(--card); border-radius:16px; padding:14px; margin-top:14px; }
   .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   .tabs button.sel { background:var(--accent); }
@@ -31,13 +31,6 @@
   .pad .ctl button.lit { background:#fff; color:#000; }
   .pad input[type=range] { flex:1; min-width:0; }
   .tag { font-size:13px; background:#0006; border-radius:8px; padding:2px 6px; }
-  .meme { background:var(--card2); border-radius:16px; font-weight:700; min-height:80px; }
-  .meme.on { background:var(--accent); }
-  .songs { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
-  .song { background:var(--card); border-radius:14px; padding:10px; }
-  .song b { display:block; margin:0 0 8px 4px; }
-  iframe { width:100%; height:152px; border:0; border-radius:12px; }
-  iframe.big { height:452px; }
   dialog { background:var(--card); color:var(--text); border:none; border-radius:18px; padding:20px; width:min(520px, 94vw); }
   dialog::backdrop { background:#000a; }
   dialog label { display:block; margin:12px 0 4px; color:var(--muted); }
@@ -45,14 +38,14 @@
   .colors button { width:54px; height:54px; border-radius:50%; border:3px solid transparent; }
   .colors button.sel { border-color:#fff; }
   #roomInfo { font-size:20px; }
-  code { background:#0f0d18; padding:4px 8px; border-radius:8px; font-size:22px; letter-spacing:2px; }
+  code { background:#0c0808; padding:4px 8px; border-radius:8px; font-size:22px; letter-spacing:2px; }
   .listen { display:none; }
   body.listener .host-only { display:none; }
   body.listener .listen { display:block; }
 </style>
 </head>
 <body>
-<h1>🎧 VR Soundboard</h1>
+<h1>⚔️ VR Fight Soundboard</h1>
 
 <!-- ===== Friend (listener) view ===== -->
 <div class="listen box">
@@ -76,8 +69,19 @@
 </div>
 
 <div class="box">
+  <div class="row tabs" id="tabs"></div>
+  <div class="grid" id="mine"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="on-btn" id="addBtn">＋ Add my own sounds (MP3 / WAV)</button>
+    <button id="unhide" style="display:none">Bring back hidden sounds</button>
+    <input type="file" id="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,.mp3,.wav" multiple hidden>
+  </div>
+  <p class="note">Press a button to play, press it again to stop. 🔁 = loop, ✏️ = rename, colour or delete. Everything is saved on this headset.</p>
+</div>
+
+<div class="box">
   <h2 style="margin-top:0">🌐 Let friends hear it</h2>
-  <p class="note"><b>The truth:</b> on a Quest with no computer, games can't pick up sound from the browser. So this page has its <b>own voice room</b>. Friends open your link on a phone, computer or Quest and hear your voice and your sounds together. You can still talk in the game as normal.</p>
+  <p class="note"><b>The truth:</b> on a Quest with no computer, games can't pick up sound from the browser. So this page has its <b>own voice room</b>. Friends open your link on a phone, computer or Quest and hear your voice and your sounds together.</p>
   <div class="row">
     <button class="on-btn" id="roomBtn">Start voice room</button>
     <button id="copyBtn" style="display:none">Copy link</button>
@@ -90,26 +94,6 @@
     <div class="row"><span>Sound goes to:</span><select id="out"><option value="">This device</option></select><button id="findOut">Find outputs</button></div>
   </details>
 </div>
-
-<div class="box">
-  <div class="row">
-    <button class="on-btn" id="addBtn">＋ Add my sounds (MP3 / WAV)</button>
-    <input type="file" id="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,.mp3,.wav" multiple hidden>
-  </div>
-  <div class="row tabs" id="tabs" style="margin-top:10px"></div>
-  <div class="grid" id="mine"></div>
-  <p class="note" id="empty">No sounds yet. Press “Add my sounds” to pick files. They're saved on this headset.</p>
-</div>
-
-<h2>🔥 Viral meme sounds <span class="tag">only you hear these</span></h2>
-<p class="note">These come from another website, which doesn't let this page send them to the voice room. To share one with friends, download the file and add it with “Add my sounds”.</p>
-<div class="grid" id="sfx"></div>
-
-<h2>🎵 Songs <span class="tag">only you hear these</span></h2>
-<p class="note">Spotify won't let its player be sent to the voice room. Add your own song files to share music.</p>
-<div class="songs" id="songs"></div>
-<h2>📈 Spotify Viral 50</h2>
-<div class="song"><iframe class="big" src="https://open.spotify.com/embed/playlist/37i9dQZEVXbLiRSasKsNU9" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe></div>
 </div>
 
 <dialog id="edit">
@@ -117,7 +101,7 @@
   <label>Name</label><input type="text" id="eName" maxlength="40">
   <label>Emoji</label><input type="text" id="eEmoji" maxlength="4">
   <label>Kind</label>
-  <select id="eCat"><option>Memes</option><option>Sound effects</option><option>Music</option></select>
+  <select id="eCat"><option>Fighting</option><option>Music</option></select>
   <label>Colour</label><div class="row colors" id="eColors"></div>
   <div class="row" style="margin-top:18px; justify-content:space-between">
     <button id="eDel" style="background:var(--hot)">🗑 Delete</button>
@@ -128,12 +112,158 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const COLORS = ['#8b5cf6','#ec4899','#f43f5e','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6'];
-const CATS = ['All','Memes','Sound effects','Music'];
+const COLORS = ['#dc2626','#ea580c','#d97706','#65a30d','#0891b2','#2563eb','#7c3aed','#be185d'];
+const CATS = ['All','Fighting','Music','My sounds'];
 const params = new URLSearchParams(location.search);
 const joinCode = params.get('join');
 
-/* ---------- Saving (IndexedDB holds the audio files; settings too) ---------- */
+/* ===================================================================
+   Built-in fighting sounds and music.
+   They are made right here in the page (no downloads), so they also
+   go into the voice room for friends to hear.
+   =================================================================== */
+const SR = 44100;
+function N(name) {                       // note name like 'A4', 'C#5', 'Bb3' -> frequency
+  const m = /^([A-G])([#b]?)(\d)$/.exec(name);
+  const semi = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  return 440 * Math.pow(2, ((+m[3] + 1) * 12 + semi - 69) / 12);
+}
+async function render(dur, fn) {
+  const c = new OfflineAudioContext(1, Math.ceil(SR * dur), SR);
+  const out = c.createGain(); out.connect(c.destination);
+  fn(c, out);
+  const b = await c.startRendering();
+  const d = b.getChannelData(0); let p = 0;
+  for (let i = 0; i < d.length; i++) p = Math.max(p, Math.abs(d[i]));
+  if (p > 0) { const k = 0.9 / p; for (let i = 0; i < d.length; i++) d[i] *= k; }
+  return b;
+}
+function noise(c, dur) {
+  const b = c.createBuffer(1, Math.ceil(SR * dur), SR), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(); s.buffer = b; return s;
+}
+function env(c, t, a, peak, d) {
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  return g;
+}
+function tone(c, out, { type = 'sine', f, f2, t = 0, a = 0.005, d = 0.3, v = 1, fd }) {
+  const o = c.createOscillator(); o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (fd || d));
+  o.connect(env(c, t, a, v, d)).connect(out);
+  o.start(t); o.stop(t + a + d + 0.05); return o;
+}
+function hiss(c, out, { t = 0, a = 0.002, d = 0.1, v = 1, type = 'lowpass', f = 1000, f2, q = 1, fd }) {
+  const n = noise(c, a + d + 0.05), fl = c.createBiquadFilter();
+  fl.type = type; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, t);
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + (fd || a + d));
+  n.connect(fl).connect(env(c, t, a, v, d)).connect(out); n.start(t);
+}
+function metal(c, out, { t = 0, parts, d = 1, v = 0.3 }) {
+  parts.forEach((f, i) => tone(c, out, { f, t, a: 0.002, d: d * (1 - i * 0.08), v: v / (1 + i * 0.4) }));
+}
+function punch(c, out, t, heavy) {
+  tone(c, out, { f: heavy ? 120 : 170, f2: 40, t, d: heavy ? 0.35 : 0.18, v: 1 });
+  hiss(c, out, { t, d: heavy ? 0.12 : 0.07, f: heavy ? 1200 : 2200, v: 0.8 });
+}
+function held(c, out, { type, f, t, len, v, cut = 2500, detune = 0 }) {   // a note that holds for len seconds
+  const g = c.createGain(), fl = c.createBiquadFilter();
+  fl.type = 'lowpass'; fl.frequency.value = cut;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.01);
+  g.gain.setValueAtTime(v, t + Math.max(0.02, len - 0.04)); g.gain.linearRampToValueAtTime(0, t + len);
+  fl.connect(g).connect(out);
+  [0, detune].forEach((dt, i) => { if (i && !detune) return;
+    const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = dt;
+    o.connect(fl); o.start(t); o.stop(t + len + 0.02); });
+}
+
+const FIGHT = [
+  ['Punch', '👊', 0.4, (c, o) => punch(c, o, 0)],
+  ['Heavy Punch', '💥', 0.7, (c, o) => { punch(c, o, 0, true); tone(c, o, { f: 60, f2: 30, d: 0.5, v: 0.8 }); }],
+  ['Kick', '🦵', 0.5, (c, o) => { hiss(c, o, { type: 'bandpass', f: 400, f2: 2500, a: 0.08, d: 0.08, v: 0.5, q: 2 }); punch(c, o, 0.15); }],
+  ['Slap', '🖐️', 0.3, (c, o) => { hiss(c, o, { type: 'highpass', f: 1500, d: 0.06, v: 1 }); hiss(c, o, { type: 'bandpass', f: 3000, d: 0.03, v: 0.6, q: 3 }); }],
+  ['3-Hit Combo', '🔥', 0.9, (c, o) => { punch(c, o, 0); punch(c, o, 0.16); punch(c, o, 0.34, true); }],
+  ['Whoosh', '💨', 0.5, (c, o) => hiss(c, o, { type: 'bandpass', f: 300, f2: 3000, a: 0.2, d: 0.25, v: 0.8, q: 1.5, fd: 0.2 })],
+  ['Sword Draw', '🗡️', 1.5, (c, o) => { hiss(c, o, { type: 'highpass', f: 2000, f2: 6000, a: 0.25, d: 0.1, v: 0.3 }); metal(c, o, { t: 0.3, parts: [2400, 3750, 5100, 6900], d: 1.1 }); }],
+  ['Sword Clash', '⚔️', 1.1, (c, o) => { hiss(c, o, { type: 'highpass', f: 3000, d: 0.08, v: 0.8 }); metal(c, o, { parts: [1800, 2760, 4130, 5290, 7200], d: 0.9, v: 0.4 }); }],
+  ['Shield Block', '🛡️', 0.6, (c, o) => { metal(c, o, { parts: [420, 660, 990, 1310], d: 0.35, v: 0.5 }); hiss(c, o, { f: 2500, d: 0.05, v: 0.6 }); }],
+  ['Body Fall', '🤕', 0.9, (c, o) => { punch(c, o, 0, true); punch(c, o, 0.22); hiss(c, o, { t: 0.05, f: 400, d: 0.4, v: 0.5 }); }],
+  ['Fireball', '☄️', 1.4, (c, o) => { hiss(c, o, { type: 'bandpass', f: 200, f2: 1500, a: 0.3, d: 0.9, v: 1, q: 0.7, fd: 0.4 }); tone(c, o, { type: 'sawtooth', f: 90, f2: 45, a: 0.1, d: 1, v: 0.25 }); }],
+  ['Energy Blast', '⚡', 0.6, (c, o) => { tone(c, o, { type: 'sawtooth', f: 1800, f2: 150, d: 0.4, v: 0.5 }); tone(c, o, { type: 'square', f: 1200, f2: 100, d: 0.4, v: 0.3 }); }],
+  ['Power Up', '✨', 1.6, (c, o) => {
+    const x = tone(c, o, { type: 'sawtooth', f: 150, f2: 1400, a: 0.05, d: 1.4, v: 0.35 });
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 12; lg.gain.value = 40;
+    lfo.connect(lg).connect(x.frequency); lfo.start(0); lfo.stop(1.5);
+    hiss(c, o, { type: 'bandpass', f: 500, f2: 5000, a: 1.2, d: 0.2, v: 0.3, q: 2, fd: 1.3 }); }],
+  ['Explosion', '💣', 2.6, (c, o) => { hiss(c, o, { f: 3000, f2: 80, a: 0.01, d: 2.4, v: 1, fd: 2 }); tone(c, o, { f: 90, f2: 25, d: 1.5, v: 1 }); }],
+  ['Thunder Strike', '🌩️', 2.2, (c, o) => { hiss(c, o, { type: 'highpass', f: 2000, d: 0.15, v: 1 }); hiss(c, o, { t: 0.05, f: 500, f2: 60, a: 0.05, d: 2, v: 0.9, fd: 1.8 }); }],
+  ['Round Bell', '🔔', 2.5, (c, o) => { [0, 0.5].forEach(t => metal(c, o, { t, parts: [830, 2270, 3610, 4980], d: 1.8, v: 0.5 })); }],
+  ['FIGHT! Gong', '🥁', 4.5, (c, o) => metal(c, o, { parts: [110, 196, 283, 385, 512, 667], d: 4.2, v: 0.6 })],
+  ['K.O.!', '😵', 3, (c, o) => { punch(c, o, 0, true); tone(c, o, { f: 60, f2: 28, d: 0.6, v: 1 }); metal(c, o, { t: 0.15, parts: [830, 2270, 3610], d: 2.5, v: 0.5 }); }],
+  ['Victory', '🏆', 2.4, (c, o) => {
+    [['G4', 0, 0.12], ['C5', 0.13, 0.12], ['E5', 0.26, 0.12], ['G5', 0.39, 0.3], ['E5', 0.72, 0.15], ['G5', 0.88, 0.15], ['C6', 1.04, 1.2]]
+      .forEach(([n, t, len]) => held(c, o, { type: 'sawtooth', f: N(n), t, len, v: 0.3, cut: 3000, detune: 8 })); }],
+];
+
+// Music: each song is 8 bars that loop smoothly. Chords give the bass and the pad; lead is the tune (8 eighth-notes per bar, '.' = hold).
+const SONGS = [
+  { name: 'Battle Theme', emoji: '⚔️', bpm: 150, lead_t: 'square',
+    chords: ['A3 C4 E4','F3 A3 C4','G3 B3 D4','E3 G#3 B3','A3 C4 E4','F3 A3 C4','G3 B3 D4','E3 G#3 B3'],
+    lead: ['A4 . C5 E5 A5 . G5 E5','F5 . E5 C5 A4 . C5 .','G4 . B4 D5 G5 . F5 D5','E5 . G#5 . B5 . G#5 E5',
+           'A5 . A5 G5 E5 . C5 E5','F5 E5 F5 A5 C6 . A5 .','G5 F5 D5 B4 G4 . D5 .','E5 . . . E4 . . .'],
+    kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: [0,0,1,0,0,1,0,1] },
+  { name: 'Boss Fight', emoji: '👹', bpm: 172, lead_t: 'sawtooth',
+    chords: ['D3 F3 A3','D3 F3 A3','Bb2 D3 F3','C3 E3 G3','D3 F3 A3','D3 F3 A3','Bb2 D3 F3','C3 E3 G3'],
+    lead: ['D5 D5 F5 D5 G#5 . A5 .','D6 . C6 . A5 . F5 .','Bb5 . A5 . F5 . D5 .','C5 . E5 . G5 . C#6 .',
+           'D6 . . . A5 . . .','F5 E5 D5 E5 F5 . A5 .','Bb5 . D6 . F6 . D6 .','C6 . E6 . C#6 . . .'],
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x..x', hat: 'xxxxxxxxxxxxxxxx', bass: [0,0,0,1,0,0,1,0] },
+  { name: 'Final Round', emoji: '🏟️', bpm: 128, lead_t: 'sawtooth',
+    chords: ['E3 G3 B3','C3 E3 G3','D3 F#3 A3','B2 D#3 F#3','E3 G3 B3','C3 E3 G3','D3 F#3 A3','B2 D#3 F#3'],
+    lead: ['E5 . . B4 E5 . F#5 G5','G5 . . F#5 E5 . . .','D5 . . A4 D5 . E5 F#5','F#5 . . . D#5 . B4 .',
+           'E5 . G5 . B5 . . .','C6 . B5 . G5 . E5 .','D5 . F#5 . A5 . D6 .','B5 . . . D#5 . F#5 .'],
+    kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: [0,0,0,0,1,0,0,0] },
+  { name: 'Training Montage', emoji: '🥊', bpm: 124, lead_t: 'square',
+    chords: ['C3 E3 G3','G2 B2 D3','A2 C3 E3','F2 A2 C3','C3 E3 G3','G2 B2 D3','A2 C3 E3','F2 A2 C3'],
+    lead: ['C5 . E5 G5 . E5 G5 .','B5 . A5 G5 . D5 . .','A5 . C6 A5 . E5 A5 .','F5 . A5 C6 . A5 G5 .',
+           'C5 . E5 G5 . E5 G5 .','B5 . A5 G5 . D5 . .','A5 . C6 A5 . E5 A5 .','F5 . E5 D5 C5 . . .'],
+    kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', bass: [0,1,0,1,0,1,0,1] },
+];
+function songMaker(T) {
+  const beat = 60 / T.bpm, st = beat / 4, bar = beat * 4;
+  return [bar * T.chords.length, (c, o) => {
+    const mix = c.createDynamicsCompressor(); mix.connect(o);
+    T.chords.forEach((chord, b) => {
+      const t0 = b * bar, ch = chord.split(' ').map(N);
+      for (let s = 0; s < 16; s++) {
+        const t = t0 + s * st;
+        if (T.kick[s] === 'x') tone(c, mix, { f: 150, f2: 45, t, d: 0.25, v: 1, fd: 0.1 });
+        if (T.snare[s] === 'x') { hiss(c, mix, { t, type: 'highpass', f: 1200, d: 0.14, v: 0.5 }); tone(c, mix, { type: 'triangle', f: 190, f2: 150, t, d: 0.08, v: 0.4 }); }
+        if (T.hat[s] === 'x') hiss(c, mix, { t, type: 'highpass', f: 8000, d: 0.035, v: 0.18 });
+        if (s % 2 === 0) held(c, mix, { type: 'sawtooth', f: ch[0] / 2 * (T.bass[s / 2] ? 2 : 1), t, len: st * 1.8, v: 0.3, cut: 700 });
+      }
+      ch.forEach(f => held(c, mix, { type: 'sawtooth', f, t: t0, len: bar, v: 0.05, cut: 1400, detune: 10 }));
+      const toks = T.lead[b].split(' ');
+      toks.forEach((tk, i) => {
+        if (tk === '.') return;
+        let len = 1; while (toks[i + len] === '.') len++;
+        held(c, mix, { type: T.lead_t, f: N(tk), t: t0 + i * beat / 2, len: len * beat / 2 * 0.9, v: 0.14, cut: 3000, detune: 6 });
+      });
+    });
+  }];
+}
+
+const BUILTIN = [
+  ...FIGHT.map(([name, emoji, dur, fn], i) => ({ id: 'b-fight-' + i, name, emoji, cat: 'Fighting', color: COLORS[i % 4], vol: 1, loop: false, builtin: true, make: () => render(dur, fn) })),
+  ...SONGS.map((T, i) => ({ id: 'b-song-' + i, name: T.name, emoji: T.emoji, cat: 'Music', color: COLORS[5 + i % 3], vol: 0.8, loop: true, builtin: true,
+    make: () => { const [dur, fn] = songMaker(T); return render(dur, fn); } })),
+];
+
+/* ---------- Saving (IndexedDB holds your own audio files; settings in localStorage) ---------- */
 let db;
 function openDB() {
   return new Promise((res, rej) => {
@@ -145,11 +275,19 @@ function openDB() {
 }
 const store = mode => db.transaction('sounds', mode).objectStore('sounds');
 const dbAll = () => new Promise(res => { const r = store('readonly').getAll(); r.onsuccess = () => res(r.result); });
-const dbPut = s => new Promise(res => { const r = store('readwrite').put(s); r.onsuccess = res; });
+const dbPut0 = s => new Promise(res => { const r = store('readwrite').put(s); r.onsuccess = res; });
 const dbDel = id => new Promise(res => { const r = store('readwrite').delete(id); r.onsuccess = res; });
-function saveSettings() { try { localStorage.setItem('vr-settings', JSON.stringify(settings)); } catch {} }
-let settings = { master: 0.8, tab: 'All', out: '' };
+let settings = { master: 0.8, tab: 'All', out: '', builtins: {} };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('vr-settings') || '{}')); } catch {}
+settings.builtins = settings.builtins || {};
+if (!CATS.includes(settings.tab)) settings.tab = 'All';
+function saveSettings() { try { localStorage.setItem('vr-settings', JSON.stringify(settings)); } catch {} }
+// Save one sound: built-in changes go to settings, your own sounds go to IndexedDB.
+function save(s) {
+  if (!s.builtin) return dbPut0(s);
+  const { name, emoji, cat, color, vol, loop, hidden } = s;
+  settings.builtins[s.id] = { name, emoji, cat, color, vol, loop, hidden }; saveSettings();
+}
 
 /* ---------- Audio mixer ----------
    sounds ─┐
@@ -163,27 +301,25 @@ function audio() {
   master = ctx.createGain(); master.gain.value = settings.master;
   soundBus = ctx.createGain(); soundBus.connect(master);
   master.connect(ctx.destination);
-  roomBus = ctx.createGain();         // everything friends hear from you
+  roomBus = ctx.createGain();
   soundBus.connect(roomBus);
   micGain = ctx.createGain(); micGain.connect(roomBus);
   if (settings.out && ctx.setSinkId) ctx.setSinkId(settings.out).catch(() => {});
   return ctx;
 }
 
-/* ---------- My sounds ---------- */
-let sounds = [];          // {id, name, emoji, color, cat, vol, loop, blob, order}
-const buffers = {};       // id -> decoded AudioBuffer
-const playing = {};       // id -> {src, gain}
+/* ---------- Sound buttons ---------- */
+let sounds = [];
+const buffers = {}, playing = {};
 
 async function decode(s) {
   if (buffers[s.id]) return buffers[s.id];
-  const data = await s.blob.arrayBuffer();
-  return buffers[s.id] = await audio().decodeAudioData(data);
+  if (s.make) return buffers[s.id] = await s.make();
+  return buffers[s.id] = await audio().decodeAudioData(await s.blob.arrayBuffer());
 }
-
 async function play(s) {
   audio();
-  if (playing[s.id]) { stop(s.id); return; }     // press again = stop
+  if (playing[s.id]) { stop(s.id); return; }
   let buf;
   try { buf = await decode(s); } catch { alert('That file could not be played. Try another MP3 or WAV.'); return; }
   const src = ctx.createBufferSource(); src.buffer = buf; src.loop = !!s.loop;
@@ -202,17 +338,19 @@ function mark(id, on) { document.querySelector(`.pad[data-id="${id}"]`)?.classLi
 function renderTabs() {
   $('tabs').innerHTML = '';
   CATS.forEach(c => {
-    const b = document.createElement('button'); b.textContent = c;
+    const b = document.createElement('button');
+    b.textContent = { All: '🎛️ All', Fighting: '👊 Fighting', Music: '🎵 Music', 'My sounds': '📁 My sounds' }[c];
     if (settings.tab === c) b.className = 'sel';
     b.onclick = () => { settings.tab = c; saveSettings(); renderTabs(); renderMine(); };
     $('tabs').appendChild(b);
   });
 }
-
 function renderMine() {
   const grid = $('mine'); grid.innerHTML = '';
-  const list = sounds.filter(s => settings.tab === 'All' || s.cat === settings.tab);
-  $('empty').style.display = sounds.length ? 'none' : '';
+  const t = settings.tab;
+  const list = sounds.filter(s => !s.hidden && (t === 'All' || (t === 'My sounds' ? !s.builtin : s.cat === t)));
+  $('unhide').style.display = sounds.some(s => s.hidden) ? '' : 'none';
+  if (!list.length) grid.innerHTML = '<p class="note">Nothing here yet. Press “Add my own sounds” to pick MP3 or WAV files.</p>';
   list.forEach(s => {
     const d = document.createElement('div');
     d.className = 'pad' + (playing[s.id] ? ' on' : ''); d.dataset.id = s.id; d.style.background = s.color;
@@ -224,9 +362,9 @@ function renderMine() {
     d.querySelector('.hit').onclick = () => play(s);
     const vol = d.querySelector('input'); vol.value = s.vol;
     vol.oninput = () => { s.vol = +vol.value; if (playing[s.id]) playing[s.id].gain.gain.value = s.vol; };
-    vol.onchange = () => dbPut(s);
+    vol.onchange = () => save(s);
     const lp = d.querySelector('.lp'); lp.classList.toggle('lit', !!s.loop);
-    lp.onclick = () => { s.loop = !s.loop; lp.classList.toggle('lit', s.loop); if (playing[s.id]) playing[s.id].src.loop = s.loop; dbPut(s); };
+    lp.onclick = () => { s.loop = !s.loop; lp.classList.toggle('lit', s.loop); if (playing[s.id]) playing[s.id].src.loop = s.loop; save(s); };
     d.querySelector('.ed').onclick = () => openEdit(s);
     grid.appendChild(d);
   });
@@ -237,19 +375,21 @@ $('file').onchange = async e => {
   for (const f of e.target.files) {
     const isMusic = f.size > 1.5e6;
     const s = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-      name: f.name.replace(/\.(mp3|wav)$/i, '').slice(0, 40), emoji: isMusic ? '🎵' : '😂',
-      color: COLORS[sounds.length % COLORS.length], cat: isMusic ? 'Music' : 'Memes',
-      vol: 1, loop: false, blob: f, order: Date.now() };
-    sounds.push(s); await dbPut(s);
+      name: f.name.replace(/\.(mp3|wav)$/i, '').slice(0, 40), emoji: isMusic ? '🎵' : '👊',
+      color: COLORS[sounds.length % COLORS.length], cat: isMusic ? 'Music' : 'Fighting',
+      vol: 1, loop: isMusic, blob: f, order: Date.now() };
+    sounds.push(s); await save(s);
   }
   e.target.value = ''; renderMine();
 };
+$('unhide').onclick = () => { sounds.forEach(s => { if (s.hidden) { s.hidden = false; save(s); } }); renderMine(); };
 
 /* ---------- Edit / rename / delete ---------- */
 let editing = null, pickColor = '';
 function openEdit(s) {
   editing = s; pickColor = s.color;
-  $('eName').value = s.name; $('eEmoji').value = s.emoji || ''; $('eCat').value = s.cat;
+  $('eName').value = s.name; $('eEmoji').value = s.emoji || ''; $('eCat').value = s.cat === 'Music' ? 'Music' : 'Fighting';
+  $('eDel').textContent = s.builtin ? '🙈 Hide' : '🗑 Delete';
   $('eColors').innerHTML = '';
   COLORS.forEach(c => {
     const b = document.createElement('button'); b.style.background = c; if (c === pickColor) b.className = 'sel';
@@ -261,12 +401,15 @@ function openEdit(s) {
 $('eCancel').onclick = () => $('edit').close();
 $('eSave').onclick = async () => {
   Object.assign(editing, { name: $('eName').value.trim() || editing.name, emoji: $('eEmoji').value.trim(), cat: $('eCat').value, color: pickColor });
-  await dbPut(editing); $('edit').close(); renderMine();
+  await save(editing); $('edit').close(); renderMine();
 };
 $('eDel').onclick = async () => {
-  if (!confirm(`Delete “${editing.name}”?`)) return;
-  stop(editing.id); delete buffers[editing.id];
-  sounds = sounds.filter(s => s !== editing); await dbDel(editing.id);
+  stop(editing.id);
+  if (editing.builtin) { editing.hidden = true; save(editing); }
+  else {
+    if (!confirm(`Delete “${editing.name}”?`)) return;
+    delete buffers[editing.id]; sounds = sounds.filter(s => s !== editing); await dbDel(editing.id);
+  }
   $('edit').close(); renderMine();
 };
 
@@ -274,14 +417,7 @@ $('eDel').onclick = async () => {
 $('master').value = settings.master;
 $('master').oninput = e => { settings.master = +e.target.value; if (master) master.gain.value = settings.master; };
 $('master').onchange = saveSettings;
-
-const memeAudio = [];
-$('stopAll').onclick = () => {
-  Object.keys(playing).forEach(stop);
-  memeAudio.splice(0).forEach(a => a.pause());
-  document.querySelectorAll('.meme.on').forEach(b => b.classList.remove('on'));
-  document.querySelectorAll('.songs iframe, iframe.big').forEach(f => f.src = f.src);
-};
+$('stopAll').onclick = () => Object.keys(playing).forEach(stop);
 
 let micSrc;
 async function micOn() {
@@ -302,10 +438,9 @@ $('micBtn').onclick = async () => {
 /* ---------- Voice room (WebRTC through PeerJS) ----------
    You host. Each friend gets their own mix: your mic + your sounds + the other friends
    (never their own voice, so nobody hears an echo of themselves). */
-let peer; const friends = {};   // peerId -> {call, src, out, conns: []}
+let peer; const friends = {};
 function newCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return Array.from({ length: 5 }, () => a[Math.floor(Math.random() * a.length)]).join(''); }
 const roomId = c => 'vrsb-room-' + c;
-
 function friendMix(id) {
   const out = ctx.createMediaStreamDestination();
   roomBus.connect(out);
@@ -316,7 +451,6 @@ function listFriends() {
   const n = Object.keys(friends).length;
   $('liveTag').textContent = n ? `🔴 Live: ${n} friend${n > 1 ? 's' : ''} hear you` : (peer ? 'Room open, waiting for friends' : 'Only you hear it');
 }
-
 $('roomBtn').onclick = async () => {
   if (peer) { peer.destroy(); peer = null; Object.keys(friends).forEach(k => delete friends[k]); $('roomBtn').textContent = 'Start voice room'; $('roomInfo').textContent = ''; $('copyBtn').style.display = 'none'; listFriends(); return; }
   if (!window.Peer) { $('roomInfo').textContent = 'Could not load the voice room tool. Check the internet and reload.'; return; }
@@ -336,8 +470,7 @@ $('roomBtn').onclick = async () => {
     const out = friendMix(call.peer); f.out = out;
     call.answer(out.stream);
     call.on('stream', s => {
-      // hear the friend yourself, and pass their voice on to the other friends
-      f.el = new Audio(); f.el.srcObject = s; f.el.muted = true; f.el.play().catch(() => {});  // keeps Chrome's stream alive
+      f.el = new Audio(); f.el.srcObject = s; f.el.muted = true; f.el.play().catch(() => {});
       f.src = ctx.createMediaStreamSource(s); f.src.connect(master);
       Object.entries(friends).forEach(([oid, o]) => { if (oid !== call.peer && o.out) f.src.connect(o.out); });
     });
@@ -376,46 +509,6 @@ if (joinCode) {
   $('lVol').oninput = e => { if ($('lAudio')) $('lAudio').volume = +e.target.value; };
 }
 
-/* ---------- Meme clips and Spotify songs (play only on this device) ---------- */
-const BASE = 'https://www.myinstants.com/media/sounds/';
-const SOUNDS = [
-  ['FAHHHHH', 'fahhhhhhhhhhhhhh.mp3'], ['Vine Boom', 'vine-boom.mp3'], ['FAAAH', 'faaah.mp3'], ['Fart', 'dry-fart.mp3'],
-  ['Slip Fart', 'slip-fart-cuffem.mp3'], ['Rizz', 'rizz-sound-effect.mp3'], ['Yo Phone Is Ringing', 'yo-phone-is-ringing-your-phone-was-ringing.mp3'],
-  ['Anime Wow', 'anime-wow-sound-effect.mp3'], ['Among Us Reveal', 'among-us-role-reveal-sound.mp3'], ['Dexter Meme', 'dexter-meme.mp3'],
-  ['Bark & Fart', 'bark-fart_XRsy1HE.mp3'], ['CapCut Explosion', 'capcut-explosion-sound.mp3'], ['Fahhh', 'fahhh_KcgAXfs.mp3'],
-  ['Fart Button', 'perfect-fart.mp3'], ['Apple Pay', 'applepay.mp3'], ['Shocked', 'shocked-sound-effect.mp3'], ['SpongeBob Fail', 'spongebob-fail.mp3'],
-  ['BRUH', 'movie_1.mp3'], ['Undertaker Bell', 'undertakers-bell_2UwFCIe.mp3'], ['Chicken Screaming', 'chicken-on-tree-screaming.mp3'],
-  ['Bone Crack', 'bone-crack.mp3'], ['Spiderman Meme Song', 'spiderman-meme-song.mp3'], ['Meow~', 'm-e-o-w.mp3'], ['MJ Hee Hee', 'michael-jackson-hee-hee.mp3'],
-  ['Wrong Buzzer', 'wrong-answer-sound-effect.mp3'], ['Anime Ahh', 'anime-ahh.mp3'], ['Romanceeee', 'romanceeeeeeeeeeeeee.mp3'], ['Cat Laugh', 'cat-laugh-meme-1.mp3'],
-  ['Gunshot Meme', 'gunshot-meme.mp3'], ['Shut Up Mom', 'shut-up-mom.mp3'], ['Ding', 'ding-sound-effect_2.mp3'], ['Punch', 'punch-gaming-sound-effect-hd_RzlG1GE.mp3'],
-  ['Long Brain Fart', 'long-brain-fart.mp3'], ['Metal Pipe', 'metal-pipe-clang.mp3'], ['Fortnite Death', 'tmp_7901-951678082.mp3'], ['HUH? Cat', 'huh-cat-meme.mp3'],
-];
-const SONGS = [
-  ['Cosmic Relief – Rolling Eyes', 'track/3sYdy1RNZWiniyFBoEgznK'], ['SugarCrash! – ElyOtto', 'track/2ePtv8MlBO9nuuXABqAfEX'],
-  ['Cats – The Living Tombstone', 'album/4rFIBNrUsjzH7ZefMRj6ml'], ['Peli De Terror – Køddy G, THE FAVORITES', 'track/23XDZWXMOiRrm0qoKXCPbf'],
-  ['Thriller – Michael Jackson', 'track/3S2R0EVwBSAVMd5UMgKTL0'], ['Ramalama (Bang Bang) – Róisín Murphy', 'track/1i4JlWqVDl8nG8lL6ybjuN'],
-  ['oh yeah? – Steve Lacy', 'track/22NHkFYbgxB2Zirj29Gbp8'],
-];
-if (!joinCode) {
-  SOUNDS.forEach(([name, file]) => {
-    const b = document.createElement('button'); b.className = 'meme'; b.textContent = name;
-    b.onclick = async () => {
-      const a = new Audio(BASE + file); a.volume = settings.master;
-      b.classList.add('on'); memeAudio.push(a);
-      a.onended = a.onerror = () => b.classList.remove('on');
-      if (settings.out && a.setSinkId) { try { await a.setSinkId(settings.out); } catch {} }
-      if (!memeAudio.includes(a)) return;
-      a.play().catch(() => b.classList.remove('on'));
-    };
-    $('sfx').appendChild(b);
-  });
-  SONGS.forEach(([name, id]) => {
-    const d = document.createElement('div'); d.className = 'song';
-    d.innerHTML = `<b>${name}</b><iframe src="https://open.spotify.com/embed/${id}" allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy"></iframe>`;
-    $('songs').appendChild(d);
-  });
-}
-
 /* ---------- Output picker (PC + VB-Cable route) ---------- */
 async function listOutputs(ask) {
   if (!navigator.mediaDevices?.enumerateDevices) return;
@@ -432,10 +525,15 @@ $('out').onchange = e => { settings.out = e.target.value; saveSettings(); if (ct
 
 /* ---------- Start ---------- */
 if (!joinCode) {
-  renderTabs(); listOutputs(false);
-  openDB().then(dbAll).then(list => { sounds = list.sort((a, b) => a.order - b.order); renderMine(); })
-    .catch(() => { $('empty').textContent = 'This browser can\'t save sounds (private mode?). Sounds will vanish when you close the page.'; });
+  sounds = BUILTIN.map(s => Object.assign(s, settings.builtins[s.id] || {}));
+  renderTabs(); renderMine(); listOutputs(false);
+  openDB().then(dbAll).then(list => {
+    list.forEach(s => { if (s.cat !== 'Music') s.cat = 'Fighting'; });
+    sounds = sounds.concat(list.sort((a, b) => a.order - b.order)); renderMine();
+  }).catch(() => {});
   navigator.storage?.persist?.();
+  // Build the built-in sounds ahead of time (quick ones first), so pressing a song doesn't lag.
+  setTimeout(async () => { for (const s of BUILTIN) { await decode(s).catch(() => {}); await new Promise(r => setTimeout(r, 50)); } }, 500);
 }
 </script>
 </body>

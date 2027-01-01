@@ -1,11 +1,12 @@
-# VR Soundboard
+# VR Fight Soundboard
 
-A soundboard for the Meta Quest 3 browser. Open it at **https://kaceiam.github.io/vr-soundboard/**
+A fighting soundboard for the Meta Quest 3 browser: punches, kicks, swords, explosions, bells and battle music. Open it at **https://kaceiam.github.io/vr-soundboard/**
 
 ## What it does
 
+- **Built in:** 19 fighting sounds (punch, kick, sword clash, fireball, K.O.!, round bell…) and 4 looping battle songs (Battle Theme, Boss Fight, Final Round, Training Montage). They are made inside the page, so friends in the voice room hear them too.
 - **Add your own sounds:** press "Add my sounds" and pick MP3 or WAV files. They're saved on the headset, so they're still there next time.
-- **Change each button:** press ✏️ to rename it, give it an emoji and a colour, set it to Memes, Sound effects or Music, or delete it.
+- **Change each button:** press ✏️ to rename it, give it an emoji and a colour, set it to Fighting or Music, or delete it.
 - Each button has its own **volume slider** and a **🔁 loop** button. Press a playing button again to stop it.
 - The big red **■ STOP** button stops every sound at once.
 - **🎤 Mic** mixes your voice with the sounds for the voice room.
@@ -21,7 +22,7 @@ So there are three ways:
 2. **A small USB-C mixer (works on the Quest alone).** The mixer blends a mic and a phone playing this page, then plugs into the Quest's USB-C port. Turn on *Settings → Audio → External microphone*. Then the sounds go into **any** game's voice chat. This needs extra gear you'd buy.
 3. **With a computer (PC VR over Link or Air Link).** Install VB-Cable, open "Other ways" on the page, pick **CABLE Input**, and set the game's mic to **CABLE Output**.
 
-The built-in meme sounds and Spotify songs only play for you, because those websites block sharing. To share one, download the file and add it with "Add my sounds".
+Sounds you add yourself go into the voice room too.
 
 You can't open the browser on top of a game that fills your view. Switch to the browser, press a button, and switch back. Whether sound keeps playing after you go back into the game depends on the game, so test it.
 
