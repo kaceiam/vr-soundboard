@@ -20,7 +20,7 @@ So there are three ways:
 1. **Voice room (no extra stuff needed).** Press "Start voice room". Friends open the link on a phone, computer or Quest and hear your voice and your sounds together. They can talk back.
    Catch: it runs next to the game, not inside the game's voice chat. Some games stop sharing your mic while the browser is using it, so test it with your game.
 2. **A small USB-C mixer (works on the Quest alone).** The mixer blends a mic and a phone playing this page, then plugs into the Quest's USB-C port. Turn on *Settings → Audio → External microphone*. Then the sounds go into **any** game's voice chat. This needs extra gear you'd buy.
-3. **With a computer (PC VR over Link or Air Link).** Install VB-Cable, open "Other ways" on the page, pick **CABLE Input**, and set the game's mic to **CABLE Output**.
+3. **Steam / PC VR games over Wi-Fi (Air Link or Steam Link) or a cable: everyone in the game hears it.** Install VB-Cable once and restart. Open this page **on the computer**. In the "Steam / PC VR games" box, press "Find devices", pick your real mic, and set "Send to game" to **CABLE Input**. In SteamVR → Settings → Audio, and in the game, set the microphone to **CABLE Output**. The game gets your voice and the sounds, and you still hear the sounds. To press buttons without taking the headset off, open the desktop in SteamVR or Quest Link and click the page.
 
 Sounds you add yourself go into the voice room too.
 

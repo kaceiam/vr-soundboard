@@ -88,11 +88,17 @@
   </div>
   <p id="roomInfo"></p>
   <details>
-    <summary class="note">Other ways (in-game voice chat)</summary>
-    <p class="note"><b>With a computer:</b> play PC VR over Link or Air Link, install VB-Cable, pick <i>CABLE Input</i> below, and set the game's mic to <i>CABLE Output</i>.</p>
-    <p class="note"><b>With a little mixer (works on the Quest alone):</b> a small USB-C audio mixer blends a mic and a phone playing this page, then goes into the Quest's USB-C port. Turn on Settings → Audio → External microphone. Now the sounds go into <i>any</i> game's voice chat.</p>
-    <div class="row"><span>Sound goes to:</span><select id="out"><option value="">This device</option></select><button id="findOut">Find outputs</button></div>
+    <summary class="note">Other way: a small USB-C mixer (Quest alone)</summary>
+    <p class="note">A small USB-C audio mixer blends a mic and a phone playing this page, then goes into the Quest's USB-C port. Turn on Settings → Audio → External microphone. Now the sounds go into <i>any</i> game's voice chat.</p>
   </details>
+</div>
+
+<div class="box">
+  <h2 style="margin-top:0">🎮 Steam / PC VR games: everyone in the game hears it</h2>
+  <p class="note">For games running on your computer (Air Link, Steam Link or a Link cable). Open this page <b>on the computer</b>. Needs VB-Cable installed once.</p>
+  <div class="row"><span>My real mic:</span><select id="micPick"><option value="">Default mic</option></select></div>
+  <div class="row" style="margin-top:8px"><span>Send to game:</span><select id="out"><option value="">Off</option></select><button id="findOut">Find devices</button></div>
+  <p class="note" id="gameNote">Pick <b>CABLE Input</b> above. Then in the game (and in SteamVR → Settings → Audio → Microphone) pick <b>CABLE Output</b> as the mic. The game gets your voice and the sounds, and you still hear the sounds in your headset.</p>
 </div>
 </div>
 
@@ -304,8 +310,31 @@ function audio() {
   roomBus = ctx.createGain();
   soundBus.connect(roomBus);
   micGain = ctx.createGain(); micGain.connect(roomBus);
-  if (settings.out && ctx.setSinkId) ctx.setSinkId(settings.out).catch(() => {});
+  if (settings.out && !joinCode) setTimeout(() => setGameOut(settings.out));   // turn the game mic back on from last time
   return ctx;
+}
+
+/* ---------- Game mic (PC + VB-Cable) ----------
+   Your mic + the sounds go to CABLE Input (the game's pretend mic).
+   The sounds still play in your headset too, but your own voice doesn't (no echo). */
+let gameEl, gameDest;
+async function setGameOut(id) {
+  audio();
+  if (!id) { if (gameEl) { gameEl.pause(); gameEl.srcObject = null; } gameEl = null; showGame(); return; }
+  if (!gameDest) { gameDest = ctx.createMediaStreamDestination(); roomBus.connect(gameDest); }
+  if (!gameEl) { gameEl = new Audio(); gameEl.srcObject = gameDest.stream; }
+  try {
+    await gameEl.setSinkId(id); await gameEl.play();
+    if (!micStream) { try { await micOn(); } catch {} }
+  } catch { alert('Could not send sound there. Press "Find devices" and pick CABLE Input again.'); }
+  showGame();
+}
+function showGame() {
+  const on = !!gameEl;
+  $('gameNote').innerHTML = on
+    ? '✅ <b>Sending your voice + sounds to the game.</b> In the game (and SteamVR → Settings → Audio → Microphone) the mic must be <b>CABLE Output</b>. Keep this page open.'
+    : 'Pick <b>CABLE Input</b> above. Then in the game (and in SteamVR → Settings → Audio → Microphone) pick <b>CABLE Output</b> as the mic. The game gets your voice and the sounds, and you still hear the sounds in your headset.';
+  if (on) $('liveTag').textContent = '🎮 Game hears you';
 }
 
 /* ---------- Sound buttons ---------- */
@@ -422,7 +451,9 @@ $('stopAll').onclick = () => Object.keys(playing).forEach(stop);
 let micSrc;
 async function micOn() {
   audio();
-  micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const pick = settings.mic ? { deviceId: { exact: settings.mic } } : {};
+  micStream = await navigator.mediaDevices.getUserMedia({ audio: { ...pick, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    .catch(() => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }));
   micSrc = ctx.createMediaStreamSource(micStream); micSrc.connect(micGain);
   $('micBtn').textContent = '🎤 Mic on'; $('micBtn').className = 'on-btn';
 }
@@ -513,15 +544,23 @@ if (joinCode) {
 async function listOutputs(ask) {
   if (!navigator.mediaDevices?.enumerateDevices) return;
   if (ask) { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); } catch {} }
-  const sel = $('out');
-  sel.innerHTML = '<option value="">This device</option>';
-  (await navigator.mediaDevices.enumerateDevices())
-    .filter(d => d.kind === 'audiooutput' && d.deviceId !== 'default' && d.deviceId !== 'communications')
-    .forEach(d => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Output'; sel.appendChild(o); });
-  sel.value = [...sel.options].some(o => o.value === settings.out) ? settings.out : '';
+  const devs = await navigator.mediaDevices.enumerateDevices();
+  const fill = (sel, kind, first, keep, skip) => {
+    sel.innerHTML = `<option value="">${first}</option>`;
+    devs.filter(d => d.kind === kind && d.deviceId !== 'default' && d.deviceId !== 'communications' && !skip(d))
+      .forEach(d => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || kind; sel.appendChild(o); });
+    sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
+    return sel.value;
+  };
+  fill($('micPick'), 'audioinput', 'Default mic', settings.mic, d => /CABLE/i.test(d.label));
+  const out = fill($('out'), 'audiooutput', 'Off', settings.out, () => false);
+  if (out && !gameEl && ask) setGameOut(out);
+  const cable = devs.some(d => /CABLE/i.test(d.label));
+  if (ask && !cable) $('gameNote').innerHTML = '⚠️ <b>VB-Cable isn\'t installed on this computer yet.</b> Install it (vb-audio.com), restart the computer, then press "Find devices" again.';
 }
 $('findOut').onclick = () => listOutputs(true);
-$('out').onchange = e => { settings.out = e.target.value; saveSettings(); if (ctx?.setSinkId) ctx.setSinkId(settings.out).catch(() => {}); };
+$('out').onchange = e => { settings.out = e.target.value; saveSettings(); setGameOut(settings.out); };
+$('micPick').onchange = async e => { settings.mic = e.target.value; saveSettings(); if (micStream) { micOff(); try { await micOn(); } catch {} } };
 
 /* ---------- Start ---------- */
 if (!joinCode) {
