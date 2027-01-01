@@ -12,7 +12,7 @@ A soundboard for the Meta Quest 3 browser. Open it at **https://kaceiam.github.i
 
 ## How friends hear it (the honest version)
 
-On a Quest with no computer, **no website or app can put sound into a game's voice chat.** The Quest runs on Android, which lets only one app use the mic at a time and won't let one app feed sound into another app's mic. Playing a sound out loud doesn't fix it, because the headset's echo cancelling removes its own speaker sound.
+On a Quest with no computer, **no website or app can put sound into a game's voice chat.** The Quest runs on Android, which lets only one app use the mic at a time and won't let one app feed sound into another app's mic. Playing a sound out loud through the speakers usually doesn't work either, because voice chat cancels out the headset's own sound.
 
 So there are three ways:
 
@@ -23,6 +23,6 @@ So there are three ways:
 
 The built-in meme sounds and Spotify songs only play for you, because those websites block sharing. To share one, download the file and add it with "Add my sounds".
 
-You can't open the browser on top of a game that fills your view. Switch to the browser, press a button, and switch back. The sound keeps playing.
+You can't open the browser on top of a game that fills your view. Switch to the browser, press a button, and switch back. Whether sound keeps playing after you go back into the game depends on the game, so test it.
 
 Heads up: some games and servers don't allow music or soundboards in voice chat. Check the rules first.
